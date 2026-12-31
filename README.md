@@ -74,6 +74,19 @@ Do the left and right halves **one at a time**:
 
 After flashing both halves: unplug USB, turn both halves on (battery switches if fitted), then pair **`Sweep Choc`** or **`Sweep MX`** over Bluetooth.
 
+### Reflashing after an old RMK keymap
+
+RMK stores the keymap in flash, and the stored keymap takes priority over the keymap compiled into a new firmware. If a reflash still shows the old layout, flash the matching clear-layout UF2 once, let it boot, then flash the normal central UF2 again:
+
+```sh
+# MX example (use sweep-choc-clear-layout.uf2 for Choc):
+cp sweep-mx-clear-layout.uf2 /media/$USER/NICENANO/ && sync
+# after reboot, re-enter bootloader, then:
+cp sweep-mx-central.uf2 /media/$USER/NICENANO/ && sync
+```
+
+`clear_layout` resets the keymap/layout but preserves BLE pairings. Do not leave the clear-layout firmware on permanently (it resets the layout on every boot).
+
 ### macOS note
 
 The old nice!nano bootloader (`0.6.0`) exposes a UF2 drive that macOS 26 (FSKit) mounts **read-only**, so Finder/`cp` fails with `Read-only file system`. Use the Linux steps above, or a computer with older macOS/Linux.
