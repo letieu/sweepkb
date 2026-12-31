@@ -82,6 +82,24 @@ Do **not** flash RMK over the old bootloader's serial DFU port: while the pre-fl
 
 Pair from the host over BLE. Use the `nav` layer for BLE profile/output control. Unplug USB after flashing for BLE operation.
 
+## Miryoku keymap (converted from `../cornix-miryoku`)
+
+Both `keyboard_choc.toml` and `keyboard_mx.toml` use the full 34-key Miryoku core from `../cornix-miryoku/config/includes/miryoku_keys.h`:
+
+- **Layers (0–7):** `BASE`, `EXTRA`, `TAP`, `NAV`, `MOUSE`, `NUM`, `SYM`, `FUN`
+- **Thumbs:** left outer = `Space` / hold `NAV` (3); left inner = `Esc` / hold `MOUSE` (4); right inner = `Enter` / hold `SYM` (6); right outer = `Backspace` / hold `NUM` (5)
+- **Home-row mods:** `A`=LCtrl, `S`=LAlt, `D`=LGui, `F`=LShift, `J`=LShift, `K`=LGui, `L`=LAlt, `;`=LCtrl; `X`/`.` hold RAlt. Timings match the ZMK config: 280ms hold, 175ms quick-tap, 150ms prior-idle flow tap, unilateral tap using the L/R hand markers in `layout.map`.
+- **Thumb layer-taps:** `THUMB` profile — 200ms hold, 150ms quick-tap, 150ms prior-idle.
+- **Base combos:** `J+K` = `[`, `K+L` = `]` (30ms timeout, 80ms prior-idle, base layer only).
+- **NAV layer:** Q = Bootloader; W/E/R = `TO(TAP/EXTRA/BASE)`; clipboard/navigation, browser back/forward on `G`/`B`, `Semicolon` = tap `Delete` / hold `FUN`.
+- **NUM / SYM / FUN:** Miryoku number, symbol, and function layers as in `miryoku_keys.h`; `FUN` is reached with `NAV + hold Semicolon`.
+
+Sweep-specific adjustments (the Cornix outer columns/LEDs/encoders do not exist on a 34-key Sweep):
+
+- Cornix-only encoders, `ind_bat`/`ind_con` LEDs, and outer-column extras are omitted.
+- The Cornix outer-column Bluetooth keys are placed on free `FUN` cells: `Y`=BT0 (`User0`), `H`=BT1 (`User1`), `N`=BT2 (`User2`), right-inner thumb=next profile (`User3`), right-outer thumb=clear bond (`User5`), `,`=USB/BLE switch (`User6`), `/`=clear split peer (`User7`).
+- Mouse layer actions match Miryoku; RMK 0.9's `keyboard.toml` hardcodes its default mouse speed/scroll tuning (ZMK's 2400 px/s + 40 detents/s settings are not exposed in TOML yet).
+
 ## nRF52840 / nice!nano tips (from RMK docs)
 
 - **UF2 bootloader**: the nice!nano ships with Adafruit_nRF52_Bootloader. In bootloader mode the USB drive must contain `INFO_UF2.TXT`. `memory.x` is already set for it (`FLASH` starts at `0x00001000`, length `1020K`; `RAM` starts at `0x20000008`, length `255K`). If you flash with a debug probe and no Adafruit bootloader, use `0x00000000 / 1024K` and `0x20000000 / 256K` instead.

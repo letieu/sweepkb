@@ -33,40 +33,116 @@ map = """
 """
 
 [keymap]
-layers = 3
+layers = 8
 
 [rmk]
 # Requires the `subrating` Cargo feature (enabled). 0 disables sleep.
 split_central_sleep_timeout_seconds = 60
 
-# Base QWERTY
+# Miryoku timings converted from ../cornix-miryoku.
+# Home-row mods: timeless/balanced profile (280ms hold, 175ms quick-tap,
+# 150ms prior-idle flow tap, unilateral tap using layout hand markers).
+[behavior.morse]
+enable_flow_tap = true
+prior_idle_time = "150ms"
+unilateral_tap = true
+permissive_hold = true
+hold_timeout = "280ms"
+gap_timeout = "280ms"
+quick_tap_timeout = "175ms"
+
+[behavior.morse.profiles]
+# Thumb layer-taps: tap-preferred with 200ms hold, 150ms quick-tap/idle.
+THUMB = { normal_mode = true, unilateral_tap = false, hold_timeout = "200ms", gap_timeout = "200ms", quick_tap_timeout = "150ms" }
+
+# Base-layer Neovim combos: J+K = [, K+L = ] (30ms timeout, 80ms prior idle).
+# Actions match the BASE home-row tap-hold keys exactly.
+[behavior.combo]
+timeout = "30ms"
+prior_idle_time = "80ms"
+combos = [
+  { actions = ["MT(J, LShift)", "MT(K, LGui)"], output = "LeftBracket", layer = 0 },
+  { actions = ["MT(K, LGui)", "MT(L, LAlt)"], output = "RightBracket", layer = 0 },
+]
+
+# 0: BASE — QWERTY + home-row mods + thumb layer-taps
 [[keymap.layer]]
 name = "base"
 keys = """
-Q         W    E         R        T          Y    U    I    O         P
-A         S    D         F        G          H    J    K    L         Semicolon
-Z         X    C         V        B          N    M    Comma     Dot       Slash
-               MO(1)     Space    Backspace  MO(2)
+Q                              W                              E                              R                              T                               Y                              U                              I                              O                              P                             
+MT(A, LCtrl)                   MT(S, LAlt)                    MT(D, LGui)                    MT(F, LShift)                  G                               H                              MT(J, LShift)                  MT(K, LGui)                    MT(L, LAlt)                    MT(Quote, LCtrl)              
+Z                              MT(X, RAlt)                    C                              V                              B                               N                              M                              Comma                          MT(Dot, RAlt)                  Slash                         
+                                  LT(3, Space, THUMB)             LT(4, Escape, THUMB)            LT(6, Enter, THUMB)             LT(5, Backspace, THUMB)       
 """
 
-# Symbols / numbers
+# 1: EXTRA — BASE main rows, thumb layer-taps cleared
 [[keymap.layer]]
-name = "symbols"
+name = "extra"
 keys = """
-Grave     WM(Kc1, LShift) WM(Kc2, LShift) WM(Kc3, LShift) WM(Kc4, LShift)  WM(Kc5, LShift) WM(Kc6, LShift) WM(Kc7, LShift) WM(Kc8, LShift) WM(Kc9, LShift)
-Escape    Minus           Equal           LeftBracket    RightBracket     Backslash       Semicolon       Quote           WM(Kc0, LShift) Delete
-_         Comma           Dot             Slash          WM(Minus, LShift) WM(Comma, LShift) WM(Dot, LShift) WM(Slash, LShift) WM(Semicolon, LShift) WM(Quote, LShift)
-                          _               _              _               _
+Q                              W                              E                              R                              T                               Y                              U                              I                              O                              P                             
+MT(A, LCtrl)                   MT(S, LAlt)                    MT(D, LGui)                    MT(F, LShift)                  G                               H                              MT(J, LShift)                  MT(K, LGui)                    MT(L, LAlt)                    MT(Quote, LCtrl)              
+Z                              MT(X, RAlt)                    C                              V                              B                               N                              M                              Comma                          MT(Dot, RAlt)                  Slash                         
+                                  No                              No                              No                              No                            
 """
 
-# Navigation, media, and BLE controls (3 host profiles: User0-2)
+# 2: TAP — flat non-HRM keys for tap resolution
+[[keymap.layer]]
+name = "tap"
+keys = """
+Q                              W                              E                              R                              T                               Y                              U                              I                              O                              P                             
+A                              S                              D                              F                              G                               H                              J                              K                              L                              Quote                         
+Z                              X                              C                              V                              B                               N                              M                              Comma                          Dot                            Slash                         
+                                  Space                           Escape                          Enter                           Backspace                     
+"""
+
+# 3: NAV — navigation, clipboard, layer switches (hold Space thumb)
 [[keymap.layer]]
 name = "nav"
 keys = """
-User0             User1           User2          User3          User4          User5       User6        User7       Bootloader  Reboot
-Home              PageDown        PageUp         End            Insert         Left        Down         Up          Right       Delete
-MediaPrevTrack    MediaPlayPause  MediaNextTrack BrightnessDown BrightnessUp   AudioMute   AudioVolDown AudioVolUp  CapsWordToggle ScrollLock
-                                 _              _              _               _
+Bootloader                     TO(2)                          TO(1)                          TO(0)                          No                              WM(Grave, LShift)              WM(V, LGui)                    Tab                            WM(X, LGui)                    WM(Z, LGui)                   
+LCtrl                          LAlt                           LGui                           LShift                         WM(LeftBracket, LGui)           Left                           Down                           Up                             Right                          LT(7, Delete, THUMB)          
+WM(Z, LGui | LShift)           RAlt                           TO(5)                          TO(3)                          WM(RightBracket, LGui)          Home                           PageDown                       PageUp                         End                            Insert                        
+                                  No                              No                              Enter                           Backspace                     
+"""
+
+# 4: MOUSE — cursor, wheel, mouse buttons (hold Esc thumb)
+[[keymap.layer]]
+name = "mouse"
+keys = """
+Bootloader                     TO(2)                          TO(1)                          TO(0)                          No                              Grave                          WM(Down, LCtrl)                WM(Up, LCtrl)                  WM(Right, LCtrl)               WM(Z, LGui)                   
+LCtrl                          LAlt                           LGui                           LShift                         WM(LeftBracket, LGui)           MouseLeft                      MouseDown                      MouseUp                        MouseRight                     MouseBtn3                     
+No                             RAlt                           TO(6)                          TO(4)                          WM(RightBracket, LGui)          MouseWheelLeft                 MouseWheelUp                   MouseWheelDown                 MouseWheelRight                WM(Left, LCtrl)               
+                                  No                              No                              MouseBtn2                       MouseBtn1                     
+"""
+
+# 5: NUM — number pad (hold Backspace thumb)
+[[keymap.layer]]
+name = "num"
+keys = """
+LeftBracket                    Kc7                            Kc8                            Kc9                            RightBracket                    No                             TO(0)                          TO(1)                          TO(2)                          Bootloader                    
+Semicolon                      Kc4                            Kc5                            Kc6                            Equal                           No                             LShift                         LGui                           LAlt                           LCtrl                         
+Minus                          Kc1                            Kc2                            Kc3                            Backslash                       No                             TO(5)                          TO(3)                          RAlt                           No                            
+                                  Dot                             Kc0                             No                              No                            
+"""
+
+# 6: SYM — symbols (hold Enter thumb)
+[[keymap.layer]]
+name = "sym"
+keys = """
+WM(LeftBracket, LShift)        WM(Kc7, LShift)                WM(Kc8, LShift)                WM(Kc9, LShift)                WM(RightBracket, LShift)        No                             TO(0)                          TO(1)                          TO(2)                          Bootloader                    
+WM(Semicolon, LShift)          WM(Kc4, LShift)                WM(Kc5, LShift)                WM(Kc6, LShift)                WM(Equal, LShift)               No                             LShift                         LGui                           LAlt                           LCtrl                         
+WM(Minus, LShift)              WM(Kc1, LShift)                WM(Kc2, LShift)                WM(Kc3, LShift)                WM(Backslash, LShift)           No                             TO(6)                          TO(4)                          RAlt                           No                            
+                                  WM(Kc9, LShift)                 WM(Kc0, LShift)                 No                              No                            
+"""
+
+# 7: FUN — function keys + BLE controls (NAV + hold Semicolon/DEL)
+[[keymap.layer]]
+name = "fun"
+keys = """
+F12                            F7                             F8                             F9                             PrintScreen                     User0                          TO(0)                          TO(1)                          TO(2)                          Bootloader                    
+F11                            F4                             F5                             F6                             ScrollLock                      User1                          LShift                         LGui                           LAlt                           LCtrl                         
+F10                            F1                             F2                             F3                             Pause                           User2                          TO(7)                          User6                          RAlt                           User7                         
+                                  Application                     Space                           User3                           User5                         
 """
 
 [split]
