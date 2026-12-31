@@ -42,17 +42,43 @@ Plain `cargo build --release` uses `keyboard_choc.toml` (see `.cargo/config.toml
 KEYBOARD_TOML_PATH="$PWD/keyboard_mx.toml" cargo build --release --bin central --bin peripheral
 ```
 
-## Flash
+## Flash (Linux — recommended)
 
-Put a nice!nano into bootloader mode (double-tap reset, or hold the top-left key on the left half / top-right key on the right half while plugging in USB), then copy the `.uf2` to the USB drive:
+Prebuilt UF2s are included in the repo root:
 
-Sweep Choc:
-- Left half: `sweep-choc-central.uf2`
-- Right half: `sweep-choc-peripheral.uf2`
+- Sweep Choc: `sweep-choc-central.uf2` (left), `sweep-choc-peripheral.uf2` (right)
+- Sweep MX: `sweep-mx-central.uf2` (left), `sweep-mx-peripheral.uf2` (right)
 
-Sweep MX:
-- Left half: `sweep-mx-central.uf2`
-- Right half: `sweep-mx-peripheral.uf2`
+Do the left and right halves **one at a time**:
+
+1. Connect USB to the half, double-tap RESET to enter bootloader mode.
+2. Find the mounted drive:
+   ```sh
+   lsblk -f
+   # mount point is usually /media/$USER/NICENANO or /run/media/$USER/NICENANO
+   ```
+3. Confirm it is the UF2 bootloader:
+   ```sh
+   cat /media/$USER/NICENANO/INFO_UF2.TXT
+   ```
+4. Copy the correct file:
+   ```sh
+   # Left half (central)
+   cp sweep-choc-central.uf2 /media/$USER/NICENANO/
+   # Right half (peripheral)
+   cp sweep-choc-peripheral.uf2 /media/$USER/NICENANO/
+   sync
+   ```
+   Replace `sweep-choc-*` with `sweep-mx-*` for Sweep MX.
+5. Wait until the drive disappears / the board reboots, then unplug USB.
+
+After flashing both halves: unplug USB, turn both halves on (battery switches if fitted), then pair **`Sweep Choc`** or **`Sweep MX`** over Bluetooth.
+
+### macOS note
+
+The old nice!nano bootloader (`0.6.0`) exposes a UF2 drive that macOS 26 (FSKit) mounts **read-only**, so Finder/`cp` fails with `Read-only file system`. Use the Linux steps above, or a computer with older macOS/Linux.
+
+Do **not** flash RMK over the old bootloader's serial DFU port: while the pre-flashed SoftDevice exists, that path writes the app at `0x26000` instead of RMK's `0x1000` link address and the firmware will not boot. UF2 writes at `0x1000` and is the correct path.
 
 Pair from the host over BLE. Use the `nav` layer for BLE profile/output control. Unplug USB after flashing for BLE operation.
 
