@@ -1,0 +1,114 @@
+# Ferris Sweep (34 keys) — two nice!nano v2 (nRF52840), BLE split
+# Left half is the central, right half is the peripheral.
+#
+# Pinout comes from the Sweep PCB (Pro Micro footprint), mapped to nRF52840
+# GPIOs using the nice!nano Pro Micro pin map. Both halves use direct pins.
+
+[keyboard]
+name = "Sweep MX"
+product_name = "Sweep MX"
+vendor_id = 0xC2AB
+product_id = 0x3939
+manufacturer = "DPB"
+board = "nice!nano_v2"
+
+# Safe default for any nRF52840 board (no DCDC LC-filter requirement).
+# On a confirmed nice!nano/nice!nano_v2 you may enable both for better efficiency.
+[chip.nrf52840]
+dcdc_reg0 = false
+dcdc_reg1 = false
+dcdc_reg0_voltage = "3V3"
+
+[host]
+unlock_keys = [[0, 0], [1, 0]]
+
+[layout]
+rows = 8
+cols = 5
+map = """
+(0,0,L) (0,1,L) (0,2,L) (0,3,L) (0,4,L)    (4,0,R) (4,1,R) (4,2,R) (4,3,R) (4,4,R)
+(1,0,L) (1,1,L) (1,2,L) (1,3,L) (1,4,L)    (5,0,R) (5,1,R) (5,2,R) (5,3,R) (5,4,R)
+(2,0,L) (2,1,L) (2,2,L) (2,3,L) (2,4,L)    (6,0,R) (6,1,R) (6,2,R) (6,3,R) (6,4,R)
+                (3,0,L) (3,1,L)    (7,0,R) (7,1,R)
+"""
+
+[keymap]
+layers = 3
+
+[rmk]
+# Requires the `subrating` Cargo feature (enabled). 0 disables sleep.
+split_central_sleep_timeout_seconds = 60
+
+# Base QWERTY
+[[keymap.layer]]
+name = "base"
+keys = """
+Q         W    E         R        T          Y    U    I    O         P
+A         S    D         F        G          H    J    K    L         Semicolon
+Z         X    C         V        B          N    M    Comma     Dot       Slash
+               MO(1)     Space    Backspace  MO(2)
+"""
+
+# Symbols / numbers
+[[keymap.layer]]
+name = "symbols"
+keys = """
+Grave     WM(Kc1, LShift) WM(Kc2, LShift) WM(Kc3, LShift) WM(Kc4, LShift)  WM(Kc5, LShift) WM(Kc6, LShift) WM(Kc7, LShift) WM(Kc8, LShift) WM(Kc9, LShift)
+Escape    Minus           Equal           LeftBracket    RightBracket     Backslash       Semicolon       Quote           WM(Kc0, LShift) Delete
+_         Comma           Dot             Slash          WM(Minus, LShift) WM(Comma, LShift) WM(Dot, LShift) WM(Slash, LShift) WM(Semicolon, LShift) WM(Quote, LShift)
+                          _               _              _               _
+"""
+
+# Navigation, media, and BLE controls (3 host profiles: User0-2)
+[[keymap.layer]]
+name = "nav"
+keys = """
+User0             User1           User2          User3          User4          User5       User6        User7       Bootloader  Reboot
+Home              PageDown        PageUp         End            Insert         Left        Down         Up          Right       Delete
+MediaPrevTrack    MediaPlayPause  MediaNextTrack BrightnessDown BrightnessUp   AudioMute   AudioVolDown AudioVolUp  CapsWordToggle ScrollLock
+                                 _              _              _               _
+"""
+
+[split]
+connection = "ble"
+
+[split.central]
+rows = 4
+cols = 5
+row_offset = 0
+col_offset = 0
+battery_adc_pin = "vddh"
+
+# Sweep has no LEDs, so turn off nice!nano's external 3.3V regulator (P0_13).
+[[split.central.output]]
+pin = "P0_13"
+initial_state_active = false
+
+[split.central.matrix]
+matrix_type = "direct_pin"
+direct_pins = [
+    ["P0_11", "P1_15", "P0_02", "P0_29", "P0_31"],
+    ["P1_13", "P1_11", "P0_10", "P0_09", "P0_06"],
+    ["P0_17", "P0_20", "P0_22", "P0_24", "P1_00"],
+    ["P1_04", "P1_06", "_",     "_",     "_"],
+]
+
+[[split.peripheral]]
+rows = 4
+cols = 5
+row_offset = 4
+col_offset = 0
+battery_adc_pin = "vddh"
+
+[[split.peripheral.output]]
+pin = "P0_13"
+initial_state_active = false
+
+[split.peripheral.matrix]
+matrix_type = "direct_pin"
+direct_pins = [
+    ["P0_31", "P0_29", "P0_02", "P1_15", "P0_11"],
+    ["P0_06", "P0_09", "P0_10", "P1_11", "P1_13"],
+    ["P1_00", "P0_24", "P0_22", "P0_20", "P0_17"],
+    ["P1_06", "P1_04", "_",     "_",     "_"],
+]
