@@ -2,6 +2,8 @@
 
 BLE split firmware for the 34-key Ferris Sweep, built with [RMK](https://github.com/rmk-rs/rmk).
 
+Tracks upstream RMK `main` (`9cce06a`, the unreleased v0.10 line) because released RMK 0.9.0 does not expose mouse-key speed, acceleration, or scroll tuning. The first build fetches RMK and its pinned Embassy/nRF git dependencies, so network access is required.
+
 - Left half = central (`central` binary)
 - Right half = peripheral (`peripheral` binary)
 - Board: nice!nano v2 (nRF52840, Adafruit nRF52 bootloader)
@@ -74,6 +76,8 @@ Do the left and right halves **one at a time**:
 
 After flashing both halves: unplug USB, turn both halves on (battery switches if fitted), then pair **`Sweep Choc`** or **`Sweep MX`** over Bluetooth.
 
+Upgrading from the previous RMK 0.9 UF2s changes the flash storage schema, so stored keymap and BLE bonds are reset on first boot. Remove the old keyboard from the host's Bluetooth list and pair again.
+
 ### Reflashing after an old RMK keymap
 
 RMK stores the keymap in flash, and the stored keymap takes priority over the keymap compiled into a new firmware. If a reflash still shows the old layout, flash the matching clear-layout UF2 once, let it boot, then flash the normal central UF2 again:
@@ -111,7 +115,7 @@ Sweep-specific adjustments (the Cornix outer columns/LEDs/encoders do not exist 
 
 - Cornix-only encoders, `ind_bat`/`ind_con` LEDs, and outer-column extras are omitted.
 - The Cornix outer-column Bluetooth keys are placed on free `FUN` cells: `Y`=BT0 (`User0`), `H`=BT1 (`User1`), `N`=BT2 (`User2`), right-inner thumb=next profile (`User3`), right-outer thumb=clear bond (`User5`), `,`=USB/BLE switch (`User6`), `/`=clear split peer (`User7`).
-- Mouse layer actions match Miryoku; RMK 0.9's `keyboard.toml` hardcodes its default mouse speed/scroll tuning (ZMK's 2400 px/s + 40 detents/s settings are not exposed in TOML yet).
+- Mouse layer actions match the previous ZMK feel via upstream RMK `main` (`v0.10`-track): `[behavior.mouse_key]` sets a 200 ms linear ramp to 2400 counts/s and constant 40 detents/s scroll.
 
 ## nRF52840 / nice!nano tips (from RMK docs)
 

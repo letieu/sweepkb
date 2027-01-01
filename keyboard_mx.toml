@@ -42,6 +42,14 @@ split_central_sleep_timeout_seconds = 60
 # Miryoku timings converted from ../cornix-miryoku.
 # Home-row mods: timeless/balanced profile (280ms hold, 175ms quick-tap,
 # 150ms prior-idle flow tap, unilateral tap using layout hand markers).
+# Match the previous ZMK mouse feel: 2400 counts/s after a linear 200ms ramp,
+# immediate single-count press, constant 40 detents/s scroll.
+[behavior.mouse_key]
+initial_speed = 0
+max_speed = 2400
+acceleration_time = "200ms"
+scroll_speed = 40
+
 [behavior.morse]
 enable_flow_tap = true
 prior_idle_time = "150ms"
@@ -153,6 +161,8 @@ rows = 4
 cols = 5
 row_offset = 0
 col_offset = 0
+
+[split.central.battery]
 battery_adc_pin = "vddh"
 
 # Sweep has no LEDs, so turn off nice!nano's external 3.3V regulator (P0_13).
@@ -174,6 +184,8 @@ rows = 4
 cols = 5
 row_offset = 4
 col_offset = 0
+
+[split.peripheral.battery]
 battery_adc_pin = "vddh"
 
 [[split.peripheral.output]]
