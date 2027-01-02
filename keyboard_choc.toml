@@ -114,12 +114,13 @@ WM(Z, LGui | LShift)           RAlt                           TO(5)             
 """
 
 # 4: MOUSE — cursor, wheel, mouse buttons (hold Esc thumb)
+# RMK 0.10 vertical wheel signs are inverted vs ZMK/0.9, so Up/Down are swapped here.
 [[keymap.layer]]
 name = "mouse"
 keys = """
 Bootloader                     TO(2)                          TO(1)                          TO(0)                          No                              Grave                          WM(Down, LCtrl)                WM(Up, LCtrl)                  WM(Right, LCtrl)               WM(Z, LGui)                   
 LCtrl                          LAlt                           LGui                           LShift                         WM(LeftBracket, LGui)           MouseLeft                      MouseDown                      MouseUp                        MouseRight                     MouseBtn3                     
-No                             RAlt                           TO(6)                          TO(4)                          WM(RightBracket, LGui)          MouseWheelLeft                 MouseWheelUp                   MouseWheelDown                 MouseWheelRight                WM(Left, LCtrl)               
+No                             RAlt                           TO(6)                          TO(4)                          WM(RightBracket, LGui)          MouseWheelLeft                 MouseWheelDown                 MouseWheelUp                   MouseWheelRight                WM(Left, LCtrl)               
                                   No                              No                              MouseBtn2                       MouseBtn1                     
 """
 
